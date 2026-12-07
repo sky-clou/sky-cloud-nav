@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN" data-page-node-id="u0MDPfqfi6yg8ZDnXdJLoO">
+<head data-page-node-id="7WBsB69xcAOHZMOGe8hBex">
+<meta charset="utf-8" data-page-node-id="MMnGpycXMIsopMjBGAqOcD">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" data-page-node-id="9tXEjBBnsOdkDqyILxUIgc">
+<meta name="theme-color" content="#1a1a2e" data-page-node-id="SePC8W64z4MSpyyKOLHaPf">
+<meta name="description" content="Sky·光遇 · 版本入口" data-page-node-id="1f0pj3dPnnAUW4ojsvYgAb">
+<title>Sky·光遇 · 教程</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" data-page-node-id="TExRw4r3ltCUSHnXrJfYaG">
+<style>
+:root{
+  --bg:#1a1a2e; --text:#fff; --muted:rgba(255,255,255,.58);
+  --glass:rgba(255,255,255,.05); --border:rgba(255,255,255,.11);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{color-scheme:dark}
+/* ===== 果冻动效 ===== */
+@keyframes jelly-in{
+  0%{opacity:0;transform:translateY(26px) scale(.72,.86)}
+  45%{opacity:1;transform:translateY(-6px) scale(1.06,.94)}
+  70%{transform:translateY(2px) scale(.97,1.03)}
+  86%{transform:translateY(-1px) scale(1.02,.99)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes jelly-pop{
+  from{opacity:0;transform:translateY(-14px) scale(.7,.8)}
+  60%{opacity:1;transform:translateY(3px) scale(1.08,.93)}
+  80%{transform:translateY(-1px) scale(.97,1.03)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes jelly-press{
+  0%{transform:translateY(0) scale(1,1)}
+  30%{transform:translateY(2px) scale(1.09,.86)}
+  55%{transform:translateY(-2px) scale(.9,1.12)}
+  75%{transform:translateY(1px) scale(1.04,.97)}
+  100%{transform:translateY(0) scale(1,1)}
+}
+@keyframes jelly-float{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-5px) rotate(2deg)}
+}
+@keyframes jelly-wobble{
+  0%,100%{transform:scale(1,1)}
+  28%{transform:scale(1.08,.93)}
+  52%{transform:scale(.94,1.06)}
+  76%{transform:scale(1.03,.98)}
+}
+body{
+  min-height:100vh; background:var(--bg); color:var(--text);
+  font-family:"Outfit","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:max(28px,env(safe-area-inset-top)) 20px max(40px,env(safe-area-inset-bottom));
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 40% at 12% 0%, rgba(74,144,217,.16), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 88% 8%, rgba(123,104,238,.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255,107,170,.08), transparent 70%);
+}
+.wrap{max-width:900px;margin:0 auto}
+.top{margin-bottom:46px}
+.back{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  background:var(--glass);border:1px solid var(--border);color:var(--text);
+  text-decoration:none;font-size:14px;transition:background .2s,border-color .2s;
+}
+.back:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.back:active{animation:jelly-press .42s ease-out}
+.back svg{width:16px;height:16px}
+.hero{text-align:center;margin-bottom:44px}
+.hero h1{
+  font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;line-height:1.15;
+  background:linear-gradient(100deg,#fff 10%,#c9c2ff 55%,#8ab6ff 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{margin-top:12px;color:var(--muted);font-size:clamp(.9rem,2.5vw,1.05rem)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:480px;margin:0 auto}
+.entry{
+  display:flex;align-items:center;gap:14px;min-height:78px;padding:14px 18px;
+  border-radius:16px;text-decoration:none;color:var(--text);
+  background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+  transform-origin:center center;
+  animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;
+  animation-delay:calc(var(--j,0) * 85ms);
+  transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s,border-color .25s,box-shadow .3s;
+}
+a.entry:hover,button.entry:hover{
+  transform:translateY(-4px) scale(1.018,.985);
+  background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);
+  box-shadow:0 18px 46px rgba(0,0,0,.26),0 0 0 1px rgba(160,150,255,.12);
+}
+/* 点过的按钮固定为最终状态：避免 :active 的动画名切换把入场动画重播成「消失又弹回来」 */
+.entry.tapped{animation:none!important}
+/* 按压反馈改用 transform 过渡，不再用 animation 覆盖入场动画 */
+a.entry:active,button.entry:active{transform:scale(.97);transition-duration:.08s}
+button.entry{font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+.entry.playable .txt strong::after{content:"▶ 视频";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:600;vertical-align:middle;color:#9be7ff;background:rgba(90,180,255,.18);border:1px solid rgba(130,210,255,.35)}
+.group{display:flex;flex-direction:column;gap:10px;min-width:0;animation:jelly-in .78s cubic-bezier(.22,.9,.3,1.2) backwards;animation-delay:calc(var(--j,0) * 85ms)}
+.group > .entry{animation:none}
+.children{display:grid;gap:10px;padding-left:20px}
+.children[hidden]{display:none!important}
+/* 嵌套的第三层：缩进 + 左侧竖线，体现层级 */
+.children .children{padding-left:14px;margin-top:2px;border-left:2px solid rgba(201,163,255,.25)}
+.children .entry{
+  min-height:56px;padding:10px 14px;
+  animation:jelly-pop .55s cubic-bezier(.34,1.56,.64,1) backwards;
+  animation-delay:calc(var(--j,0) * 90ms + 90ms);
+}
+.children .children .entry{min-height:50px;padding:9px 12px;background:rgba(255,255,255,.035)}
+.children .ico{flex-basis:36px;height:36px;border-radius:10px}
+.children .txt strong{font-size:.92rem}
+.children .arrow{opacity:.4}
+.entry .arrow{transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+button.entry[aria-expanded="true"] .arrow{transform:rotate(90deg)}
+button.entry[aria-expanded="true"] .ico svg{animation:jelly-float 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  .entry,.group,.children .entry{animation:none!important;transition-duration:.01ms!important}
+  button.entry[aria-expanded="true"] .ico svg{animation:none}
+}
+.entry .ico{
+  flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(140deg,rgba(74,144,217,.3),rgba(123,104,238,.28));
+  border:1px solid rgba(255,255,255,.14);
+  transition:transform .42s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;
+}
+.entry:hover .ico{transform:scale(1.1) rotate(-6deg);box-shadow:0 8px 22px rgba(120,120,255,.22)}
+.entry .ico svg{width:22px;height:22px;color:var(--ic,#fff);animation:jelly-wobble 4.2s ease-in-out infinite;animation-delay:calc(var(--j,0) * .45s)}
+.children .ico svg{width:18px;height:18px;animation-delay:calc(var(--j,0) * .45s + .2s)}
+/* 每个图标一种主题色：描边 + 同色系鲜艳背景 */
+.ico[data-ico="crown"]{--ic:#ffd166;background:linear-gradient(140deg,rgba(255,196,80,.42),rgba(255,120,90,.3));border-color:rgba(255,205,110,.42);box-shadow:inset 0 1px 0 rgba(255,235,180,.3),0 6px 20px rgba(255,170,70,.2)}
+.ico[data-ico="branch"]{--ic:#c9a3ff;background:linear-gradient(140deg,rgba(180,120,255,.42),rgba(130,100,240,.3));border-color:rgba(200,160,255,.42);box-shadow:inset 0 1px 0 rgba(230,210,255,.3),0 6px 20px rgba(160,110,255,.2)}
+.ico[data-ico="game"]{--ic:#7ee0ff;background:linear-gradient(140deg,rgba(70,200,255,.42),rgba(90,110,240,.3));border-color:rgba(130,220,255,.42);box-shadow:inset 0 1px 0 rgba(200,240,255,.3),0 6px 20px rgba(80,180,255,.2)}
+.ico[data-ico="apple"]{--ic:#8ef0dc;background:linear-gradient(140deg,rgba(80,230,200,.42),rgba(90,150,255,.3));border-color:rgba(140,240,220,.42);box-shadow:inset 0 1px 0 rgba(205,255,245,.3),0 6px 20px rgba(70,220,190,.2)}
+.ico[data-ico="help"]{--ic:#ffb3c8;background:linear-gradient(140deg,rgba(255,130,180,.42),rgba(255,175,110,.3));border-color:rgba(255,180,205,.42);box-shadow:inset 0 1px 0 rgba(255,220,235,.3),0 6px 20px rgba(255,140,180,.2)}
+.ico[data-ico="puzzle"]{--ic:#7ff0c4;background:linear-gradient(140deg,rgba(80,220,180,.45),rgba(74,144,217,.3));border-color:rgba(130,240,200,.42);box-shadow:inset 0 1px 0 rgba(205,255,235,.3),0 6px 20px rgba(70,210,165,.2)}
+.ico[data-ico="download"]{--ic:#8fd0ff;background:linear-gradient(140deg,rgba(90,180,255,.45),rgba(110,120,255,.3));border-color:rgba(150,205,255,.42);box-shadow:inset 0 1px 0 rgba(215,240,255,.3),0 6px 20px rgba(90,170,255,.2)}
+.ico[data-ico="monitor"]{--ic:#c4b8ff;background:linear-gradient(140deg,rgba(120,170,255,.45),rgba(210,120,255,.3));border-color:rgba(190,175,255,.42);box-shadow:inset 0 1px 0 rgba(230,220,255,.3),0 6px 20px rgba(150,130,255,.2)}
+.ico[data-ico="mail"]{--ic:#8fd0ff;background:linear-gradient(140deg,rgba(90,180,255,.45),rgba(110,120,255,.3));border-color:rgba(150,205,255,.42)}
+.ico[data-ico="alert"]{--ic:#ffd166;background:linear-gradient(140deg,rgba(255,190,80,.45),rgba(255,120,90,.3));border-color:rgba(255,205,110,.42)}
+.ico[data-ico="install"]{--ic:#7ff0c4;background:linear-gradient(140deg,rgba(80,220,180,.45),rgba(74,144,217,.3));border-color:rgba(130,240,200,.42)}
+.ico[data-ico="shield"]{--ic:#c9a3ff;background:linear-gradient(140deg,rgba(180,120,255,.45),rgba(130,100,240,.3));border-color:rgba(200,160,255,.42)}
+.ico[data-ico="list"]{--ic:#8ef0dc;background:linear-gradient(140deg,rgba(80,230,200,.45),rgba(90,150,255,.3));border-color:rgba(140,240,220,.42)}
+/* 长文字子按钮：允许换行、缩小字号、图标对齐顶部 */
+.children .entry.long{align-items:flex-start}
+.children .entry.long .ico{flex-basis:34px;height:34px;margin-top:2px}
+.children .entry.long .ico svg{width:17px;height:17px}
+.children .entry.long .txt strong{font-size:.85rem;line-height:1.45;word-break:break-all}
+/* 视频弹窗内的说明文字 */
+.vnote{margin:14px 0 2px;padding:12px 15px;border-radius:12px;font-size:.88rem;line-height:1.65;color:#ffd9a8;background:linear-gradient(135deg,rgba(255,180,90,.13),rgba(255,130,90,.07));border:1px solid rgba(255,190,120,.22);word-break:break-all;white-space:pre-line}
+.vnote[hidden]{display:none!important}
+.vnote-red{color:#ff6b8a;font-weight:600}
+.vnote-img{display:block;width:100%;height:auto;border-radius:12px;margin:14px auto;border:1px solid rgba(255,255,255,.16)}
+/* 纯文字教程弹窗：隐藏视频区，说明文字放大更易读 */
+.video-card.no-video .video-list{display:none}
+.video-card.no-video .vnote{margin:2px 0 4px;padding:18px 20px;font-size:.98rem;line-height:1.9;color:#eae4ff;background:linear-gradient(135deg,rgba(123,104,238,.17),rgba(74,144,217,.1));border-color:rgba(160,150,255,.3)}
+.entry .txt{min-width:0}
+.entry .txt strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.35}
+.entry .txt small{display:block;margin-top:5px;font-size:.8rem;color:var(--muted)}
+.entry .arrow{margin-left:auto;flex:0 0 auto;opacity:.55}
+.entry .arrow svg{width:17px;height:17px}
+/* ===== 视频弹窗 ===== */
+.video-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(8,8,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.video-modal.open{opacity:1;visibility:visible}
+/* margin:auto 让卡片在内容不满一屏时垂直居中，超过一屏时自动归零、顶部不再被裁切 */
+.video-card{width:min(880px,100%);margin:auto 0;flex:0 0 auto;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:18px;box-shadow:0 30px 90px rgba(0,0,0,.55);transform:scale(.9) translateY(14px);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+.video-modal.open .video-card{transform:scale(1) translateY(0)}
+.video-list{display:grid;gap:12px}
+.video-list video{display:block;width:100%;max-height:48vh;border-radius:14px;background:#000;touch-action:pan-y}
+.video-card .vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.video-card .vhead strong{font-size:1.05rem;font-weight:600}
+.video-close{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.video-close:hover{background:rgba(255,255,255,.18);transform:rotate(90deg)}
+.video-close svg{width:18px;height:18px}
+@media(max-width:640px){
+  .video-modal{padding:12px}
+  .video-card{padding:12px;border-radius:18px}
+  .video-list video{max-height:44vh}
+  .video-card .vhead strong{font-size:.95rem}
+  .video-close{width:34px;height:34px}
+  body{padding-left:16px;padding-right:16px}
+  .grid{gap:12px}
+  .entry{min-height:64px;padding:12px 14px}
+  .entry .ico{flex-basis:40px;height:40px}
+  .entry .txt strong{font-size:.95rem}
+}
+</style>
+</head>
+<body data-page-node-id="Fnjr8QFo6xEkuTYVQcE23l">
+<div class="wrap" data-page-node-id="C1Sfv7qhaMtYGDhnmq7nUz">
+
+  <div class="top" data-page-node-id="UTZtm8UEPA95tbJuDUGMpR">
+    <a class="back" href="index.html?enter=1" data-page-node-id="kpjjyfTBmSEl6rFORufMcO">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-page-node-id="xbdu7Tcsclwx1MhDIFuKLb"><path d="M19 12H5M12 19l-7-7 7-7" data-page-node-id="OZrlFL2IgDO2acIXE58HOm"/></svg>
+      返回首页
+    </a>
+  </div>
+
+  <div class="hero" data-page-node-id="I1SWki0EnNyUcARkfGovv0">
+    <h1 data-page-node-id="DCA2RnwM03wPqW5e1gBq57">教程</h1>
+    <p data-page-node-id="6VXk6GnSrdGsxKAehx9VFN">选择你的光遇教程</p>
+  </div>
+
+  <div class="grid" id="entry-grid" data-page-node-id="ZnyjH5O6wm2oaLPSNguA5t"></div>
+
+</div>
+
+<!-- 视频播放弹窗 -->
+<div class="video-modal" id="video-modal" aria-hidden="true">
+  <div class="video-card" role="dialog" aria-modal="true" aria-label="视频教程">
+    <div class="vhead">
+      <strong id="video-title">视频教程</strong>
+      <button class="video-close" id="video-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="video-list" id="video-list"></div>
+    <p class="vnote" id="video-note" hidden></p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ * 四个跳转入口：把每项 url 换成对应的链接即可（url 留空时显示「链接待填」）
+ * ============================================================ */
+/* 可展开入口统一用 children：[{label,url,icon}]，url 留空时仅展示（不跳转） */
+const ENTRIES = [
+  {
+    label: "官服", icon: "crown",
+    children: [
+      { label: "插件", icon: "puzzle", sub: "", video: "assets/guanfu-plugin.mp4" },
+      {
+        label: "直装", icon: "download", sub: "", video: "assets/guanfu-zhizhuang.mp4",
+        note: "直装版直接安装就行了（不推荐直装版，更不推荐共存版），安装好之后给悬浮窗权限。",
+      },
+    ],
+  },
+  {
+    label: "渠道服", icon: "branch",
+    children: [
+      {
+        label: "插件", icon: "puzzle", sub: "",
+        children: [
+          {
+            label: "哔哩哔哩九游应用宝", icon: "list", sub: "",
+            note: "在框架里导入哔哩哔哩、九游、QQ、微信，然后导入原版光遇和插件。\n\n应用宝：导入原版游戏和插件，导入QQ和微信，在框架内登录账号，可以直接在内登录，无需扫码。\n\n记得是原版游戏，虚拟机要手动开root权限才可使用插件。",
+          },
+          {
+            label: "vivo", icon: "install", sub: "",
+            note: "① 你没有用vivo手机\n同官服，在框架里导入原版光遇和插件，给框架悬浮窗权限就行。\n\n② vivo手机\n使用备用框架 269，同上。\n也可以用神域框架伪装设备为非vivo手机。",
+          },
+          {
+            label: "荣耀", icon: "install", sub: "",
+            videos: ["assets/rongyao-1.mp4", "assets/rongyao-2.mp4"],
+            note: "荣耀渠道服只能用插件。\n在框架中添加荣耀基础服务和荣耀应用市场，在荣耀应用市场登录荣耀账号之后打开光遇。\n\n使用备用框架 2（不用添加荣耀基础服务）。\n备用框架 6、9，框架优化去强制更新版，超级无敌框架、神曰框架需要添加荣耀基础服务。\n备用框架 9 第一次添加用不了，添加之后删除添加的，退出重新添加。\n\n",
+            noteRed: "注：该教程为华为渠道服教程，荣耀渠道服是导入荣耀基础服务和荣耀应用市场，然后先在荣耀应用市场登录荣耀账号。",
+          },
+          {
+            label: "华为", icon: "install", sub: "",
+            videos: ["assets/huawei-1.mp4", "assets/huawei-2.mp4"],
+            note: "华为渠道服只能用插件，框架中添加 hms。\n\n使用备用框架 2（不用添加 hms）；备用框架 6、9，框架优化去强制更新版，超级无敌框架、神日框架需要添加 hms。\n\n备用框架 9 第一次添加用不了，添加之后删除添加的，退出重新添加。",
+          },
+        ],
+      },
+      {
+        label: "直装", icon: "download", sub: "",
+        children: [
+          {
+            label: "荣耀和华为", icon: "install", sub: "",
+            note: "华为渠道服和荣耀渠道服只能使用插件。\n具体教程看渠道服插件版。",
+          },
+          {
+            label: "哔哩哔哩九游应用宝vivo", icon: "list", sub: "",
+            note: "哔哩哔哩和九游不能一键登录，需要用手机号登录。\n切换账号，手机号验证码登录。\n\n应用宝登录教程\n点击QQ登录，点击切换账号，然后选择添加账号，选择扫码登录，然后截图保存二维码，去我们的QQ 扫码即可。\n微信登录的要删掉手机上的微信，然后再点微信登录，就直接会有扫码登了。微信的建议用框架。",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    label: "iOS【安卓登苹果】", icon: "apple",
+    children: [
+      {
+        label: "插件", icon: "puzzle", sub: "",
+        videos: ["assets/ios-plugin.mp4"],
+        note: "① 使用神日三端框架，直接导入原版光遇和插件就行。\n② 使用神域框架，导入模块和光遇、插件。",
+      },
+      {
+        label: "直装", icon: "download", sub: "",
+        note: "直接下载官服直装的，设置里给光遇打开悬浮窗权限 → 勾选模拟 iOS → 输入账号登录，如果不是就大退重新登录一下。[[IMG1]]其他的挂不一定是这个方式，直接登录账号然后就可以勾选登录渠道了。\n\n下载三端的，没有就下载标注 iOS 的，都没有就下载官服的，打开悬浮窗权限，如果没有勾选 iOS 的界面就直接输入账号登录。",
+        noteImages: ["assets/ios-zhizhuang.jpg"],
+      },
+      {
+        label: "苹果ID账号", icon: "apple", sub: "",
+        videos: ["assets/apple-id.mp4"],
+        note: "只能使用电脑模拟器，直接在 Mumu 模拟器自带游戏中心下载官服光遇就行，然后扫码登录。",
+      },
+    ],
+  },
+  {
+    label: "模拟器", icon: "game",
+    children: [
+      {
+        label: "电脑", icon: "monitor", sub: "",
+        videos: ["assets/mumu-pc.mp4"],
+        note: "下载 Mumu 模拟器，按照教程操作。\n\n官服、苹果安卓直接在自带游戏中心下载就行。\n\n渠道服自行在浏览器下载（如九游渠道服先下载九游 APP，然后在九游 APP 下载安装光遇）；vivo 渠道服自行浏览器下载 vivo 应用商店，然后下载光遇。\n\n应用宝和九游第一次能打开，后面闪退的话就清除应用宝和九游的应用数据就行。",
+      },
+    ],
+  },
+  {
+    label: "疑惑解答", icon: "help",
+    children: [
+      {
+        label: "邮箱登录格式错误/应用宝授权失败等登录问题", icon: "mail", sub: "", long: true,
+        note: "官服邮箱登录的时候先把防封关掉，登上去游戏账号清除后台重新进去，再开启防封。\n\n哔哩哔哩和九游不能一键登录，需要用手机号登录。\n切换账号，手机号验证码登录。\n\n应用宝登录教程\n点击QQ登录，点击切换账号，然后选择添加账号，选择扫码登录，然后截图保存二维码，去我们的QQ 扫码即可。\n微信登录的要删掉手机上的微信，然后再点微信登录，就直接会有扫码登了。微信的建议用框架。",
+      },
+      {
+        label: "进不去/闪退/一直加载游戏内闪退怎么办?", icon: "alert", sub: "", long: true,
+        note: "直装：\n首次打开游戏（确保是开了悬浮窗权限）或者首次打开悬浮窗进入游戏可能会闪退一次，届时重进一遍即可。\n\n打不开闪退，加载闪退（确保自己已经开了悬浮窗）：\n1. 清应用数据，然后手动打开悬浮窗权限，打开游戏后不要点页面，等它加载出来（检查一下自己的手机有没有开了梯子、加速器之类，开了就去关掉）\n2. 还不行的话就重新下载，提前去开悬浮窗再打开游戏\n3. 以上两点都不行的话，就使用框架插件和原版游戏，不会使用框架和插件就看文档里，文档第三点有\n\n教程系统如果是 Beta，闪退和点不进去没有解决方法，只能自己解决系统问题（部分设备共存包打开的时候容易闪退，多进几次就好）\n\n框架：\n1. 打不开框架，一点就闪退。换一个框架就好了\n2. 功能无效果。换一个框架就好了\n3. 游戏一直卡在加载页面转圈。在框架里面添加个微信和两个其他应用进去框架就可以解决。\n4. 框架内点不开插件，点不开应用，那就是框架的问题，换一个框架就好了。\n5. 如何判断插件有没有问题？不通过框架打开插件，手机桌面直接打开插件，能登录验证成功就不是插件的问题。\n\n框架推荐多开那个，框架哪个能用你就用哪个，不能用你就换到能用为止。换来换去都没用就换个设备，或者用模拟器（框架不能点升级！不能点升级！点了升级用不了）\n\n游戏内闪退：\n1、开着炸花进办公室（跑图快到办公室提前关掉，过了再开）\n2、打开全物品，最后又关闭全物品，然后点击衣柜\n3、同时开的功能过多（比如点火+原地霞谷+任务）\n4、用了功能之后回到遇境点击活动先祖",
+      },
+      {
+        label: "无法安装的解决方案/安装不成功的看这条", icon: "install", sub: "", long: true,
+        note: "安装前首要流程：\n1. 关所有网络。\n2. 手机上的原版光遇也卸载掉。\n3. 手机上有“安全守护/纯净模式/增强防护”就去全部关掉，不会关就搜抖音。\n做完以上三点然后进行安装\n\n---\n\n1. 显示“应用冲突”“签名冲突”，就把手机上原版本的光遇卸载掉\n2. 显示“解析失败”的话，把手机重启一下，然后删除安装包重新下载，下载时候不要切后台不要熄屏，在下载页面看着他下完\n3. 显示“软件包似乎无效”的话，删除安装包，重启手机，重新下载，下载时候不要切后台不要熄屏，也不要开着小窗下载，在下载页面看着他下完\n4. 显示“安装包异常”的话，删除安装包，重启手机，重新下载，下载时候不要切后台不要熄屏，在下载页面看着他下完\n5. 显示其他安装失败的都按这个操作 → 删除安装包，重启手机，重新下载，下载时候不要切后台不要熄屏，也不要开着小窗下载，在下载页面看着他下完，然后使用手机自带的“文件管理”安装\n6. 如果以上直装安装还是不成功就下载备用链接。或者用框架插件（框架插件看文档第三条）",
+      },
+      { label: "防封指南/跑图参数/带人跑图/功能使用参数", url: "", icon: "shield", sub: "", long: true },
+      { label: "所有常见问题的解决办法总结", url: "", icon: "list", sub: "", long: true },
+    ],
+  },
+];
+
+const ICONS = {
+  /* 主按钮：语义对应文字 */
+  crown: '<path d="M3 7l4.4 4.2L12 4.5l4.6 6.7L21 7l-2.2 12H5.2L3 7Z"/><path d="M5.2 19h13.6"/><path d="M12 8.5v6"/>',      /* 官服 = 皇冠（官方正版） */
+  branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9v2a4 4 0 0 1-4 4H6"/>', /* 渠道服 = 分支（多渠道） */
+  plugin: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/>',
+  install: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  game: '<path d="M7 8h10a5 5 0 0 1 5 5v3a3 3 0 0 1-5.2 2.1L15 16H9l-1.8 2.1A3 3 0 0 1 2 16v-3a5 5 0 0 1 5-5Z"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/>',
+  apple: '<path d="M12 7c-1.5-1.7-4-2-5.8-.6C4.3 7.9 4 11 5.3 14c1 2.3 2.6 5 4.4 5 .8 0 1.2-.5 2.3-.5s1.5.5 2.3.5c1.9 0 3.4-2.7 4.4-5 1.3-3 1-6.1-1-7.6C16 5 13.5 5.3 12 7Z"/><path d="M12 7c0-2 1.2-3.5 3-4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 4"/><path d="M12 17h.01"/>',
+  /* 子按钮：拼图 / 下载箭头 / 显示器 / 苹果，和父级图标区分开 */
+  puzzle: '<path d="M10 3h4v2a2 2 0 1 0 4 0V3h3v7h-2a2 2 0 1 0 0 4h2v7h-4v-2a2 2 0 1 0-4 0v2H5v-4h2a2 2 0 1 0 0-4H5V3h5Z"/>',
+  download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 9l2 2-2 2M12 13h4"/>',
+  /* 疑惑解答子项 */
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  alert: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17h.01"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+};
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+(function () {
+  const grid = document.getElementById("entry-grid");
+  const wrapSvg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  const iconHtml = (name) => `<span class="ico" data-ico="${name}">${wrapSvg(ICONS[name] || ICONS.plugin)}</span>`;
+  const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "&#10;");
+
+  /* 单个入口：有 url 就跳转；有 video(s)/note 就弹窗；否则普通展示块 */
+  const entryHtml = (it, i = 0) => {
+    const sub = it.sub !== undefined ? it.sub : (it.url ? "点击跳转" : "链接待填");
+    const text = `<span class="txt"><strong>${it.label}</strong>${sub ? `<small>${sub}</small>` : ""}</span>`;
+    const body = `${iconHtml(it.icon)}${text}<span class="arrow">${ARROW}</span>`;
+    const srcs = it.videos || (it.video ? [it.video] : []);
+    const hasNote = (it.note || it.noteRed) && !srcs.length;
+    const cls = `entry${it.long ? " long" : ""}${srcs.length ? " playable" : ""}${hasNote ? " notable" : ""}`;
+    let el;
+    if (srcs.length || hasNote) {
+      const kind = srcs.length ? `data-video="${escAttr(srcs.join("|"))}"` : `data-note-only="1"`;
+      el = `<button class="${cls}" style="--j:${i}" type="button" ${kind} data-title="${escAttr(it.label)}" data-note="${escAttr(it.note || "")}" data-note-red="${escAttr(it.noteRed || "")}" data-note-images="${escAttr(JSON.stringify(it.noteImages || []))}">${body}</button>`;
+    } else if (it.url) {
+      el = `<a class="${cls}" style="--j:${i}" href="${it.url}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+    } else {
+      el = `<div class="${cls}" style="--j:${i}">${body}</div>`;
+    }
+    return el;
+  };
+
+  /* 递归渲染：任意层级的 children 都变成可点击展开的按钮 */
+  const renderNode = (it, i = 0) => {
+    if (it.children) {
+      const kids = it.children.map((c, ci) => renderNode(c, ci)).join("");
+      return `<div class="group" style="--j:${i}">
+        <button class="entry" type="button" aria-expanded="false" data-toggle>
+          ${iconHtml(it.icon)}<span class="txt"><strong>${it.label}</strong></span><span class="arrow">${ARROW}</span>
+        </button>
+        <div class="children" hidden>${kids}</div>
+      </div>`;
+    }
+    return entryHtml(it, i);
+  };
+  grid.innerHTML = ENTRIES.map(renderNode).join("");
+
+  /* 手风琴：同一层级内点一个展开、同级其他自动收起；不影响其他层级 */
+  grid.addEventListener("click", (e) => {
+    /* 点过的入口锁定为最终状态，杜绝入场动画重播导致的闪烁消失 */
+    const tappedEl = e.target.closest(".entry");
+    if (tappedEl) tappedEl.classList.add("tapped");
+    const btn = e.target.closest("[data-toggle]");
+    if (!btn) return;
+    const willOpen = btn.getAttribute("aria-expanded") !== "true";
+    const scope = btn.parentElement.parentElement; // 本层级容器（.grid 或上层 .children）
+    scope.querySelectorAll(":scope > .group > [data-toggle]").forEach((b) => {
+      b.setAttribute("aria-expanded", "false");
+      b.nextElementSibling.hidden = true;
+    });
+    if (willOpen) {
+      btn.setAttribute("aria-expanded", "true");
+      btn.nextElementSibling.hidden = false;
+    }
+  });
+
+  /* 弹窗：data-video 可放多个视频（用 | 分隔），data-note-only 只看文字；noteRed 段落显示为红色 */
+  const modal = document.getElementById("video-modal");
+  const videoCard = modal.querySelector(".video-card");
+  const videoList = document.getElementById("video-list");
+  const videoTitle = document.getElementById("video-title");
+  const videoNote = document.getElementById("video-note");
+  const clearVideos = () => {
+    videoList.querySelectorAll("video").forEach((v) => {
+      v.pause(); v.removeAttribute("src"); v.load();
+    });
+    videoList.replaceChildren();
+  };
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-video], [data-note-only]");
+    if (!btn) return;
+    videoTitle.textContent = btn.dataset.title || "教程说明";
+    const note = btn.dataset.note || "";
+    const red = btn.dataset.noteRed || "";
+    let imgs = [];
+    try { imgs = JSON.parse(btn.dataset.noteImages || "[]"); } catch (_) {}
+    videoNote.textContent = "";
+    if (note || red || imgs.length) {
+      /* note 里的 [[IMG1]] [[IMG2]] … 会替换成 noteImages 里对应的图片 */
+      note.split(/(\[\[IMG\d+\]\])/g).forEach((tk) => {
+        if (!tk) return;
+        const m = /^\[\[IMG(\d+)\]\]$/.exec(tk);
+        if (m) {
+          const src = imgs[Number(m[1]) - 1];
+          if (src) {
+            const img = document.createElement("img");
+            img.className = "vnote-img";
+            img.src = src;
+            img.alt = "教程图片";
+            videoNote.appendChild(img);
+          }
+        } else {
+          videoNote.appendChild(document.createTextNode(tk));
+        }
+      });
+      if (red) {
+        const span = document.createElement("span");
+        span.className = "vnote-red";
+        span.textContent = red;
+        videoNote.appendChild(span);
+      }
+      videoNote.hidden = false;
+    } else {
+      videoNote.hidden = true;
+    }
+    const srcs = (btn.dataset.video || "").split("|").filter(Boolean);
+    clearVideos();
+    if (srcs.length) {
+      videoCard.classList.remove("no-video");
+      srcs.forEach((src, idx) => {
+        const v = document.createElement("video");
+        v.controls = true;
+        v.preload = idx === 0 ? "metadata" : "none";
+        v.setAttribute("playsinline", "");
+        v.src = src;
+        videoList.appendChild(v);
+      });
+    } else {
+      videoCard.classList.add("no-video");
+    }
+    modal.scrollTop = 0;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (videoList.firstElementChild) videoList.firstElementChild.play().catch(() => {});
+  });
+  const closeVideo = () => {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    modal.scrollTop = 0;
+    document.body.style.overflow = "";
+    clearVideos();
+    videoCard.classList.remove("no-video");
+    videoNote.hidden = true;
+    videoNote.textContent = "";
+  };
+  document.getElementById("video-close").addEventListener("click", closeVideo);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeVideo(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeVideo(); });
+})();
+</script>
+</body>
+</html>
