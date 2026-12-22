@@ -92,7 +92,7 @@ const LINKS = [
     note: "中国移动 · 分享直达",
     color: "#4DD8FF",
     color2: "#0079C8",
-    url: "https://yun.139.com/shareweb/#/w/i/2zwSoUH0DZUl2",
+    url: "https://yun.139.com/shareweb/#/w/i/2zwSp0Ht0dmeg",
   },
   {
     badge: "夸克",
